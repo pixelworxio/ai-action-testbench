@@ -27,12 +27,16 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
+                <flux:sidebar.item icon="folder-git-2" href="https://github.com/pixelworxio/laravel-ai-action" target="_blank">
+                    {{ __('Laravel AI Action Repository') }}
                 </flux:sidebar.item>
 
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
+                <flux:sidebar.item icon="book-open-text" href="https://github.com/pixelworxio/filament-ai-action" target="_blank">
+                    {{ __('Filament AI Action Repository') }}
+                </flux:sidebar.item>
+
+                <flux:sidebar.item icon="book-open-text" href="https://github.com/pixelworxio/ai-action-testbench" target="_blank">
+                    {{ __('Testbench Repository') }}
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
