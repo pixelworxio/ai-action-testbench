@@ -7,10 +7,12 @@ namespace App\Livewire;
 use App\Ai\Agents\SubscriptionRiskAgent;
 use App\Models\Subscription;
 use Illuminate\View\View;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Pixelworxio\LaravelAiAction\Actions\RunAgentAction;
 use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
 
+#[Layout('layouts.app')]
 class SubscriptionDetail extends Component
 {
     public Subscription $subscription;
