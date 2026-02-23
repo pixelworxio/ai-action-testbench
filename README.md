@@ -24,6 +24,7 @@ php artisan serve
 The SQLite database is committed and pre-seeded, so `migrate --seed` will populate it. Log in with `test@example.com` / `password`.
 
 ## Example 1 — Filament Post Resource
+![Example 1 - Filament Post Resource](https://raw.githubusercontent.com/pixelworxio/ai-action-testbench/main/art/post-summarize-action.png)
 
 1. Navigate to **Posts** in the sidebar
 2. Click the **Summarize** (sparkle) action on any table row
@@ -42,6 +43,10 @@ AiAction::make('summarize')
 ```
 
 ## Example 2 — Standalone Livewire Subscription Detail
+
+![Example 2 - Subscriptions List](https://raw.githubusercontent.com/pixelworxio/ai-action-testbench/main/art/subscriptions-list.png)
+
+![Example 2 - Subscription Detail](https://raw.githubusercontent.com/pixelworxio/ai-action-testbench/main/art/subscription-detail.png)
 
 1. Navigate to **Subscriptions** in the sidebar
 2. Click any company name to open the detail page
