@@ -34,6 +34,8 @@ class SubscriptionDetail extends Component
 
             $this->subscription->update(['ai_risk_assessment' => $result->structured]);
             $this->subscription->refresh();
+
+            $this->dispatch('riskUpdated', id: $this->subscription->id);
         } catch (\Throwable $e) {
             $this->error = 'Analysis failed: '.$e->getMessage();
         } finally {

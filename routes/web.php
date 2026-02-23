@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\SubscriptionController;
 use App\Livewire\SubscriptionDetail;
+use App\Livewire\SubscriptionList;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,7 +12,7 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::get('/subscriptions', [SubscriptionController::class, 'index'])
+Route::get('/subscriptions', SubscriptionList::class)
     ->middleware(['auth', 'verified'])
     ->name('subscriptions.index');
 
