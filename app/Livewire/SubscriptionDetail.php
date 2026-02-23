@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire;
+
+use App\Ai\Agents\SubscriptionRiskAgent;
+use App\Models\Subscription;
+use Illuminate\View\View;
+use Livewire\Component;
+use Pixelworxio\LaravelAiAction\Actions\RunAgentAction;
+use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
+
+class SubscriptionDetail extends Component
+{
+    public Subscription $subscription;
+
+    public bool $analyzing = false;
+
+    public ?string $error = null;
+
+    public function analyzeRisk(RunAgentAction $runner): void
+    {
+        $this->analyzing = true;
+        $this->error = null;
+
+        try {
+            $context = AgentContext::fromRecord($this->subscription)
+                ->withMeta('industry_benchmark_churn_rate', '5%');
+
+            $result = $runner->execute(new SubscriptionRiskAgent, $context);
+
+            $this->subscription->update(['ai_risk_assessment' => $result->structured]);
+            $this->subscription->refresh();
+        } catch (\Throwable $e) {
+            $this->error = 'Analysis failed: '.$e->getMessage();
+        } finally {
+            $this->analyzing = false;
+        }
+    }
+
+    public function render(): View
+    {
+        return view('livewire.subscription-detail')
+            ->title($this->subscription->company_name.' — Subscription Detail');
+    }
+}
