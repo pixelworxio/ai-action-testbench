@@ -32,3 +32,4 @@ auth.json
 .idea
 .idea/workspace.xml
 /.idea
+/.claude
