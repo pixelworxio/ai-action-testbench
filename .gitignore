@@ -29,4 +29,6 @@ Homestead.json
 .phpactor.json
 auth.json
 .junie/*
-.idea/
+.idea
+.idea/workspace.xml
+/.idea
