@@ -1,18 +1,9 @@
 {
     "name": "pixelworxio/ai-action-workbench",
     "type": "project",
-    "description": "A workbench repo for the AI Action package.",
+    "description": "A workbench repo for the Laravel & Filament AI Action packages.",
     "keywords": ["laravel", "ai", "action", "workbench"],
     "license": "MIT",
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../filament-ai-action",
-            "options": {
-                "symlink": true
-            }
-        }
-    ],
     "require": {
         "php": "^8.2",
         "filament/filament": "^5.0",
@@ -21,8 +12,8 @@
         "laravel/tinker": "^2.10.1",
         "livewire/flux": "^2.9.0",
         "livewire/livewire": "^4.0",
-        "pixelworxio/laravel-ai-action": "^1.0",
-        "pixelworxio/filament-ai-action": "@dev"
+        "pixelworxio/filament-ai-action": "^1.0",
+        "pixelworxio/laravel-ai-action": "^1.0.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
