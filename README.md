@@ -46,6 +46,8 @@ AiAction::make('summarize')
 
 ![Example 2 - Subscriptions List](https://raw.githubusercontent.com/pixelworxio/ai-action-testbench/main/art/subscriptions-list.png)
 
+![Example 2 - Subscription Detail](https://raw.githubusercontent.com/pixelworxio/ai-action-testbench/main/art/subscription-analyze-churn.png)
+
 ![Example 2 - Subscription Detail](https://raw.githubusercontent.com/pixelworxio/ai-action-testbench/main/art/subscription-detail.png)
 
 1. Navigate to **Subscriptions** in the sidebar
