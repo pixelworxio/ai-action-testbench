@@ -32,7 +32,10 @@ class SubscriptionDetail extends Component
 
             $result = $runner->execute(new SubscriptionRiskAgent, $context);
 
-            $this->subscription->update(['ai_risk_assessment' => $result->structured]);
+            $this->subscription->update([
+                'ai_risk_assessment' => $result->structured,
+                'ai_risk_assessed_at' => now(),
+            ]);
             $this->subscription->refresh();
 
             $this->dispatch('riskUpdated', id: $this->subscription->id);

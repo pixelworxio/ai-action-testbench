@@ -18,12 +18,14 @@ class Subscription extends Model
         'has_overdue_invoice',
         'months_subscribed',
         'ai_risk_assessment',
+        'ai_risk_assessed_at',
     ];
 
     protected function casts(): array
     {
         return [
             'ai_risk_assessment' => 'array',
+            'ai_risk_assessed_at' => 'datetime',
             'has_overdue_invoice' => 'boolean',
         ];
     }

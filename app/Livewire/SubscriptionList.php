@@ -47,7 +47,10 @@ class SubscriptionList extends Component
 
             $result = $runner->execute(new SubscriptionRiskAgent, $context);
 
-            $subscription->update(['ai_risk_assessment' => $result->structured]);
+            $subscription->update([
+                'ai_risk_assessment' => $result->structured,
+                'ai_risk_assessed_at' => now(),
+            ]);
         } finally {
             $this->analyzingId = null;
         }

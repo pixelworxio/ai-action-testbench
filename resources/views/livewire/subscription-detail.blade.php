@@ -1,4 +1,4 @@
-<div class="max-w-4xl mx-auto px-4 py-8">
+<div class="px-4 py-8">
 
     {{-- Back link --}}
     <div class="mb-6">
@@ -34,30 +34,24 @@
         </div>
 
         {{-- Analyze / Re-analyze button --}}
-        <div>
-            @if (! $subscription->ai_risk_assessment)
-                <flux:button
-                    wire:click="analyzeRisk"
-                    wire:loading.attr="disabled"
-                    wire:target="analyzeRisk"
-                    variant="primary"
-                    icon="sparkles"
-                >
-                    <span wire:loading.remove wire:target="analyzeRisk">Analyze Churn Risk</span>
-                    <span wire:loading wire:target="analyzeRisk">Analyzing…</span>
-                </flux:button>
-            @else
-                <flux:button
-                    wire:click="analyzeRisk"
-                    wire:loading.attr="disabled"
-                    wire:target="analyzeRisk"
-                    variant="ghost"
-                    size="sm"
-                    icon="arrow-path"
-                >
-                    <span wire:loading.remove wire:target="analyzeRisk">Re-analyze</span>
-                    <span wire:loading wire:target="analyzeRisk">Analyzing…</span>
-                </flux:button>
+        <div class="flex flex-col items-end gap-1.5">
+            <flux:button
+                wire:click="analyzeRisk"
+                wire:loading.attr="disabled"
+                wire:target="analyzeRisk"
+                variant="primary"
+                icon="{{ $subscription->ai_risk_assessment ? 'arrow-path' : 'sparkles' }}"
+            >
+                <span wire:loading.remove wire:target="analyzeRisk">
+                    {{ $subscription->ai_risk_assessment ? 'Re-analyze' : 'Analyze Churn Risk' }}
+                </span>
+                <span wire:loading wire:target="analyzeRisk">Analyzing…</span>
+            </flux:button>
+
+            @if ($subscription->ai_risk_assessed_at)
+                <flux:text class="text-xs text-zinc-400">
+                    Last analyzed {{ $subscription->ai_risk_assessed_at->diffForHumans() }}
+                </flux:text>
             @endif
         </div>
     </div>
