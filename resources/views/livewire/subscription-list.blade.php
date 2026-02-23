@@ -1,4 +1,4 @@
-<div class="max-w-6xl mx-auto px-4 py-8">
+<div class="px-4 py-8">
 
     {{-- Page header --}}
     <div class="flex items-center justify-between mb-8">
@@ -6,9 +6,9 @@
             <flux:heading size="xl">Subscriptions</flux:heading>
             <flux:text class="mt-1 text-zinc-500">Monitor churn risk and account health across your customer base.</flux:text>
         </div>
-        <flux:badge color="zinc" class="tabular-nums">
-            {{ $subscriptions->count() }} accounts
-        </flux:badge>
+        <flux:subheading color="zinc" class="tabular-nums">
+            {{ $subscriptions->count() }} Accounts
+        </flux:subheading>
     </div>
 
     {{-- Summary stats --}}

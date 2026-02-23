@@ -165,7 +165,7 @@
         >
             {{-- Assessment header --}}
             <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
-                <flux:heading size="lg">Churn Risk Assessment</flux:heading>
+                <flux:heading size="xl">Churn Risk Assessment</flux:heading>
                 <flux:badge variant="solid" color="{{ $riskColor }}" size="lg" rounded>
                     {{ ucfirst($riskLevel) }} Risk
                 </flux:badge>

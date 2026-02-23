@@ -3882,16 +3882,16 @@
         },
         {
             "name": "nette/schema",
-            "version": "v1.3.4",
+            "version": "v1.3.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/schema.git",
-                "reference": "086497a2f34b82fede9b5a41cc8e131d087cd8f7"
+                "reference": "f0ab1a3cda782dbc5da270d28545236aa80c4002"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/schema/zipball/086497a2f34b82fede9b5a41cc8e131d087cd8f7",
-                "reference": "086497a2f34b82fede9b5a41cc8e131d087cd8f7",
+                "url": "https://api.github.com/repos/nette/schema/zipball/f0ab1a3cda782dbc5da270d28545236aa80c4002",
+                "reference": "f0ab1a3cda782dbc5da270d28545236aa80c4002",
                 "shasum": ""
             },
             "require": {
@@ -3899,8 +3899,10 @@
                 "php": "8.1 - 8.5"
             },
             "require-dev": {
+                "nette/phpstan-rules": "^1.0",
                 "nette/tester": "^2.6",
-                "phpstan/phpstan": "^2.0@stable",
+                "phpstan/extension-installer": "^1.4@stable",
+                "phpstan/phpstan": "^2.1.39@stable",
                 "tracy/tracy": "^2.8"
             },
             "type": "library",
@@ -3941,9 +3943,9 @@
             ],
             "support": {
                 "issues": "https://github.com/nette/schema/issues",
-                "source": "https://github.com/nette/schema/tree/v1.3.4"
+                "source": "https://github.com/nette/schema/tree/v1.3.5"
             },
-            "time": "2026-02-08T02:54:00+00:00"
+            "time": "2026-02-23T03:47:12+00:00"
         },
         {
             "name": "nette/utils",
@@ -4424,13 +4426,13 @@
             "dist": {
                 "type": "path",
                 "url": "../filament-ai-action",
-                "reference": "3c879e68815dc4878879c21d11542fd812179089"
+                "reference": "99964f14928ed02ae3bf97a15b929790c5bd9a4d"
             },
             "require": {
                 "filament/filament": "^5.0",
                 "laravel/framework": "^12.0",
                 "php": "^8.4",
-                "pixelworxio/laravel-ai-action": "^1.0",
+                "pixelworxio/laravel-ai-action": "^1.0.0",
                 "spatie/laravel-package-tools": "^1.16"
             },
             "require-dev": {
@@ -4507,16 +4509,16 @@
         },
         {
             "name": "pixelworxio/laravel-ai-action",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pixelworxio/laravel-ai-action.git",
-                "reference": "13b48d2e3369b03496c5538becfc532c185db1ed"
+                "reference": "cf07ea2799e3796a1c5d11781e72f4942c19dd8a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pixelworxio/laravel-ai-action/zipball/13b48d2e3369b03496c5538becfc532c185db1ed",
-                "reference": "13b48d2e3369b03496c5538becfc532c185db1ed",
+                "url": "https://api.github.com/repos/pixelworxio/laravel-ai-action/zipball/cf07ea2799e3796a1c5d11781e72f4942c19dd8a",
+                "reference": "cf07ea2799e3796a1c5d11781e72f4942c19dd8a",
                 "shasum": ""
             },
             "require": {
@@ -4568,7 +4570,7 @@
             ],
             "support": {
                 "issues": "https://github.com/pixelworxio/laravel-ai-action/issues",
-                "source": "https://github.com/pixelworxio/laravel-ai-action/tree/1.0.0"
+                "source": "https://github.com/pixelworxio/laravel-ai-action/tree/1.0.1"
             },
             "funding": [
                 {
@@ -4576,7 +4578,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-02-22T23:25:22+00:00"
+            "time": "2026-02-23T04:11:50+00:00"
         },
         {
             "name": "pragmarx/google2fa",
