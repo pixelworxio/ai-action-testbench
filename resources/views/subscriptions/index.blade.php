@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts::app :title="__('Subscriptions')">
     <div class="max-w-5xl mx-auto px-4 py-8">
         <h1 class="text-2xl font-bold text-gray-900 mb-6">Subscriptions</h1>
 
@@ -56,4 +56,4 @@
             </table>
         </div>
     </div>
-</x-layouts.app>
+</x-layouts::app>
