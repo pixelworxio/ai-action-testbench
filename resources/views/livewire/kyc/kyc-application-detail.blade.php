@@ -63,7 +63,7 @@
                 <flux:button wire:click="approve" wire:confirm="Approve this application?" variant="primary" size="sm" icon="check">
                     Approve
                 </flux:button>
-                <flux:button wire:click="flag" wire:confirm="Flag this application for review?" size="sm" icon="flag" variant="warning">
+                <flux:button wire:click="flag" wire:confirm="Flag this application for review?" size="sm" icon="flag" variant="filled">
                     Flag
                 </flux:button>
                 <flux:button wire:click="reject" wire:confirm="Reject this application?" size="sm" icon="x-mark" variant="danger">

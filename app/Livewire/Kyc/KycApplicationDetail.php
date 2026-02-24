@@ -50,6 +50,10 @@ final class KycApplicationDetail extends Component
 
     public function runKycAssessment(RunAgentAction $runner): void
     {
+        if (is_null($this->account->ai_business_validation)) {
+            return;
+        }
+
         $this->runningAssessment = true;
 
         $context = AgentContext::fromRecord($this->account)
