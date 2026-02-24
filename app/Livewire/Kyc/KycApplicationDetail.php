@@ -7,10 +7,10 @@ namespace App\Livewire\Kyc;
 use App\Ai\Agents\Kyc\AccountUsageAnalysisAgent;
 use App\Ai\Agents\Kyc\BusinessValidationAgent;
 use App\Ai\Agents\Kyc\KycRiskAssessmentAgent;
-use App\Ai\DTOs\Kyc\UsageAnalysisSummary;
 use App\Events\BusinessUpdated;
 use App\Models\Business;
-use Carbon\Carbon;
+use App\Services\KycService;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
@@ -18,6 +18,15 @@ use Livewire\Component;
 use Pixelworxio\LaravelAiAction\Actions\RunAgentAction;
 use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
 
+/**
+ * Full-page Livewire component for reviewing a single KYC application.
+ *
+ * Manages the three-step KYC workflow (due diligence → validation →
+ * risk assessment) and the on-demand usage analysis. Operational
+ * decisions (approve/flag/reject) are delegated to KycService.
+ *
+ * Real-time updates arrive via Laravel Reverb on channel business.{id}.
+ */
 #[Layout('layouts.app')]
 final class KycApplicationDetail extends Component
 {
@@ -29,8 +38,14 @@ final class KycApplicationDetail extends Component
 
     public bool $runningUsageAnalysis = false;
 
+    /**
+     * Step 2 — run business validation against the due diligence results.
+     * Requires step 1 (due diligence) to be complete.
+     */
     public function runBusinessValidation(RunAgentAction $runner): void
     {
+        Gate::authorize('runAgentAction', $this->business);
+
         $this->runningValidation = true;
 
         $context = AgentContext::fromRecord($this->business)
@@ -48,11 +63,17 @@ final class KycApplicationDetail extends Component
         $this->runningValidation = false;
     }
 
+    /**
+     * Step 3 — synthesise a KYC risk assessment from the prior two steps.
+     * Silently returns if step 2 has not yet been completed.
+     */
     public function runKycAssessment(RunAgentAction $runner): void
     {
         if (is_null($this->business->ai_business_validation)) {
             return;
         }
+
+        Gate::authorize('runAgentAction', $this->business);
 
         $this->runningAssessment = true;
 
@@ -72,11 +93,17 @@ final class KycApplicationDetail extends Component
         $this->runningAssessment = false;
     }
 
-    public function runUsageAnalysis(RunAgentAction $runner): void
+    /**
+     * On-demand usage analysis — can be run at any time regardless of
+     * KYC step progress. Aggregates related model data via KycService.
+     */
+    public function runUsageAnalysis(RunAgentAction $runner, KycService $service): void
     {
+        Gate::authorize('runAgentAction', $this->business);
+
         $this->runningUsageAnalysis = true;
 
-        $summary = $this->buildUsageAnalysisSummary();
+        $summary = $service->buildUsageAnalysisSummary($this->business);
 
         $context = AgentContext::fromRecord($this->business)
             ->withMeta('usage_summary', $summary->toArray());
@@ -94,121 +121,37 @@ final class KycApplicationDetail extends Component
         $this->runningUsageAnalysis = false;
     }
 
-    public function approve(): void
+    /** Approve the application. Delegates authorization and dispatch to KycService. */
+    public function approve(KycService $service): void
     {
-        $this->business->update([
-            'status' => 'approved',
-            'reviewed_by' => auth()->user()->name,
-            'reviewed_at' => now(),
-        ]);
+        $service->approve($this->business);
         $this->business->refresh();
-
-        BusinessUpdated::dispatch($this->business);
     }
 
-    public function flag(): void
+    /** Flag the application for further review. Delegates authorization and dispatch to KycService. */
+    public function flag(KycService $service): void
     {
-        $this->business->update([
-            'status' => 'flagged',
-            'reviewed_by' => auth()->user()->name,
-            'reviewed_at' => now(),
-        ]);
+        $service->flag($this->business);
         $this->business->refresh();
-
-        BusinessUpdated::dispatch($this->business);
     }
 
-    public function reject(): void
+    /** Reject the application. Delegates authorization and dispatch to KycService. */
+    public function reject(KycService $service): void
     {
-        $this->business->update([
-            'status' => 'rejected',
-            'reviewed_by' => auth()->user()->name,
-            'reviewed_at' => now(),
-        ]);
+        $service->reject($this->business);
         $this->business->refresh();
-
-        BusinessUpdated::dispatch($this->business);
     }
 
+    /**
+     * Handles the real-time BusinessUpdated broadcast from Reverb.
+     *
+     * Note: #[On] cannot be placed on render() — a dedicated method is
+     * required. Re-rendering happens automatically once state is updated.
+     */
     #[On('echo:business.{business.id},BusinessUpdated')]
     public function handleBusinessUpdated(): void
     {
         $this->business->refresh();
-    }
-
-    private function buildUsageAnalysisSummary(): UsageAnalysisSummary
-    {
-        $business = $this->business;
-        $now = Carbon::now();
-        $thirtyDaysAgo = $now->copy()->subDays(30);
-        $ninetyDaysAgo = $now->copy()->subDays(90);
-
-        $users = $business->businessUsers()->get();
-        $totalUsers = $users->count();
-        $activeUsersLast30Days = $users->filter(
-            fn ($u): bool => $u->last_active_at !== null && $u->last_active_at->gte($thirtyDaysAgo)
-        )->count();
-        $activeUsersLast90Days = $users->filter(
-            fn ($u): bool => $u->last_active_at !== null && $u->last_active_at->gte($ninetyDaysAgo)
-        )->count();
-
-        $usersByRole = $users->groupBy('role')->map->count()->toArray();
-
-        $transactions = $business->businessTransactions()->get();
-        $lifetimeTransactionValue = (float) $transactions->sum('amount');
-        $totalTransactionCount = $transactions->count();
-
-        $monthlyTransactionTotals = $transactions
-            ->groupBy(fn ($t): string => Carbon::parse($t->transacted_at)->format('Y-m'))
-            ->map(fn ($group): float => (float) $group->sum('amount'))
-            ->toArray();
-
-        $transactionsByType = $transactions
-            ->groupBy('type')
-            ->map->count()
-            ->toArray();
-
-        $featureUsages = $business->businessFeatureUsages()->get();
-        $featureUsageByPeriod = [];
-        foreach ($featureUsages as $usage) {
-            $featureUsageByPeriod[$usage->feature][$usage->period][$usage->metric] = (float) $usage->value;
-        }
-
-        $tickets = $business->businessSupportTickets()->get();
-        $totalSupportTickets = $tickets->count();
-        $openTickets = $tickets->where('status', 'open')->count();
-        $escalatedTickets = $tickets->where('status', 'escalated')->count();
-
-        $ticketSentimentBreakdown = $tickets
-            ->whereNotNull('sentiment')
-            ->groupBy('sentiment')
-            ->map->count()
-            ->toArray();
-
-        $resolvedTickets = $tickets->where('status', 'resolved')->whereNotNull('resolved_at');
-        $avgResolutionDays = 0.0;
-        if ($resolvedTickets->count() > 0) {
-            $avgResolutionDays = (float) $resolvedTickets->avg(
-                fn ($t): float => (float) Carbon::parse($t->created_at)->diffInDays(Carbon::parse($t->resolved_at))
-            );
-        }
-
-        return new UsageAnalysisSummary(
-            totalUsers: $totalUsers,
-            activeUsersLast30Days: $activeUsersLast30Days,
-            activeUsersLast90Days: $activeUsersLast90Days,
-            usersByRole: $usersByRole,
-            lifetimeTransactionValue: $lifetimeTransactionValue,
-            totalTransactionCount: $totalTransactionCount,
-            monthlyTransactionTotals: $monthlyTransactionTotals,
-            transactionsByType: $transactionsByType,
-            featureUsageByPeriod: $featureUsageByPeriod,
-            totalSupportTickets: $totalSupportTickets,
-            openTickets: $openTickets,
-            escalatedTickets: $escalatedTickets,
-            ticketSentimentBreakdown: $ticketSentimentBreakdown,
-            avgResolutionDays: round($avgResolutionDays, 1),
-        );
     }
 
     public function render(): View
