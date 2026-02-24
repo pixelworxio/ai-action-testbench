@@ -53,4 +53,18 @@ return [
     |
     */
     'logging' => env('AI_ACTION_LOGGING', false),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fake Responses
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, all AI agent calls return pre-configured fake responses
+    | instead of making real API requests. Useful for local development and
+    | demos when you do not want to consume API credits.
+    |
+    | Set AI_FAKE_RESPONSES=false in your .env to use your real Anthropic key.
+    |
+    */
+    'fake_responses' => env('AI_FAKE_RESPONSES', true),
 ];
