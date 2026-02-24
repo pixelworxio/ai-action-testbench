@@ -18,6 +18,9 @@
                     <flux:sidebar.item icon="credit-card" :href="route('subscriptions.index')" :current="request()->routeIs('subscriptions.*')" wire:navigate>
                         {{ __('Subscriptions') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="identification" :href="route('kyc.index')" :current="request()->routeIs('kyc.*')" wire:navigate>
+                        {{ __('KYC Applications') }}
+                    </flux:sidebar.item>
                     <flux:sidebar.item icon="adjustments-horizontal" href="/admin">
                         {{ __('Filament Posts') }}
                     </flux:sidebar.item>
