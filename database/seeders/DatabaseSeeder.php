@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PostSeeder::class,
             SubscriptionSeeder::class,
+            KycSeeder::class,
         ]);
     }
 }
