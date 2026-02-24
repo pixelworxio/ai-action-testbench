@@ -5,9 +5,9 @@ declare(strict_types=1);
 use App\Ai\Agents\Kyc\AccountUsageAnalysisAgent;
 use App\Ai\Agents\Kyc\BusinessValidationAgent;
 use App\Ai\Agents\Kyc\KycRiskAssessmentAgent;
-use App\Events\AccountUpdated;
+use App\Events\BusinessUpdated;
 use App\Livewire\Kyc\KycApplicationDetail;
-use App\Models\Account;
+use App\Models\Business;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
@@ -70,50 +70,50 @@ beforeEach(function (): void {
 
 it('renders the detail component', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->withDueDiligence()->create();
+    $business = Business::factory()->withDueDiligence()->create();
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->assertOk();
 });
 
 it('runBusinessValidation saves result to account', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->withDueDiligence()->create();
+    $business = Business::factory()->withDueDiligence()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('runBusinessValidation')
         ->assertHasNoErrors();
 
-    $account->refresh();
-    expect($account->ai_business_validation)->toBeArray()
-        ->and($account->ai_business_validation['years_in_operation_estimate'])->toBe('3–7 years');
+    $business->refresh();
+    expect($business->ai_business_validation)->toBeArray()
+        ->and($business->ai_business_validation['years_in_operation_estimate'])->toBe('3–7 years');
 });
 
-it('runBusinessValidation dispatches AccountUpdated', function (): void {
+it('runBusinessValidation dispatches BusinessUpdated', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->withDueDiligence()->create();
+    $business = Business::factory()->withDueDiligence()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('runBusinessValidation');
 
-    Event::assertDispatched(AccountUpdated::class);
+    Event::assertDispatched(BusinessUpdated::class);
 });
 
 it('runKycAssessment is blocked when ai_business_validation is null', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->withDueDiligence()->create();
+    $business = Business::factory()->withDueDiligence()->create();
 
-    expect($account->ai_business_validation)->toBeNull();
+    expect($business->ai_business_validation)->toBeNull();
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('runKycAssessment');
 
     // Action should not call the agent when step 2 not complete
@@ -122,109 +122,109 @@ it('runKycAssessment is blocked when ai_business_validation is null', function (
 
 it('runKycAssessment proceeds when ai_business_validation is set', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->withBusinessValidation()->create();
+    $business = Business::factory()->withBusinessValidation()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('runKycAssessment')
         ->assertHasNoErrors();
 
-    $account->refresh();
-    expect($account->ai_kyc_assessment)->toBeArray()
-        ->and($account->ai_kyc_assessment['risk_score'])->toBe(20);
+    $business->refresh();
+    expect($business->ai_kyc_assessment)->toBeArray()
+        ->and($business->ai_kyc_assessment['risk_score'])->toBe(20);
 });
 
 it('ops decision buttons only visible after KYC assessment complete', function (): void {
     $user = User::factory()->create();
 
-    $accountWithoutAssessment = Account::factory()->withDueDiligence()->create();
+    $businessWithoutAssessment = Business::factory()->withDueDiligence()->create();
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $accountWithoutAssessment])
+        ->test(KycApplicationDetail::class, ['business' => $businessWithoutAssessment])
         ->assertDontSee('Approve')
         ->assertDontSee('Reject');
 
-    $accountWithAssessment = Account::factory()->reviewingAction3()->create();
+    $businessWithAssessment = Business::factory()->reviewingAction3()->create();
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $accountWithAssessment])
+        ->test(KycApplicationDetail::class, ['business' => $businessWithAssessment])
         ->assertSee('Approve')
         ->assertSee('Reject');
 });
 
 it('approve sets status to approved and saves reviewed_by', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->reviewingAction3()->create();
+    $business = Business::factory()->reviewingAction3()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('approve');
 
-    $account->refresh();
-    expect($account->status)->toBe('approved')
-        ->and($account->reviewed_by)->toBe($user->name)
-        ->and($account->reviewed_at)->not->toBeNull();
+    $business->refresh();
+    expect($business->status)->toBe('approved')
+        ->and($business->reviewed_by)->toBe($user->name)
+        ->and($business->reviewed_at)->not->toBeNull();
 });
 
 it('flag sets status to flagged and saves reviewed_by', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->reviewingAction3()->create();
+    $business = Business::factory()->reviewingAction3()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('flag');
 
-    $account->refresh();
-    expect($account->status)->toBe('flagged')
-        ->and($account->reviewed_by)->toBe($user->name)
-        ->and($account->reviewed_at)->not->toBeNull();
+    $business->refresh();
+    expect($business->status)->toBe('flagged')
+        ->and($business->reviewed_by)->toBe($user->name)
+        ->and($business->reviewed_at)->not->toBeNull();
 });
 
 it('reject sets status to rejected and saves reviewed_by', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->reviewingAction3()->create();
+    $business = Business::factory()->reviewingAction3()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('reject');
 
-    $account->refresh();
-    expect($account->status)->toBe('rejected')
-        ->and($account->reviewed_by)->toBe($user->name)
-        ->and($account->reviewed_at)->not->toBeNull();
+    $business->refresh();
+    expect($business->status)->toBe('rejected')
+        ->and($business->reviewed_by)->toBe($user->name)
+        ->and($business->reviewed_at)->not->toBeNull();
 });
 
 it('runUsageAnalysis saves result and sets ai_usage_analyzed_at', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->create();
+    $business = Business::factory()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('runUsageAnalysis')
         ->assertHasNoErrors();
 
-    $account->refresh();
-    expect($account->ai_usage_analysis)->toBeArray()
-        ->and($account->ai_usage_analyzed_at)->not->toBeNull();
+    $business->refresh();
+    expect($business->ai_usage_analysis)->toBeArray()
+        ->and($business->ai_usage_analyzed_at)->not->toBeNull();
 });
 
-it('ops decisions dispatch AccountUpdated', function (): void {
+it('ops decisions dispatch BusinessUpdated', function (): void {
     $user = User::factory()->create();
-    $account = Account::factory()->reviewingAction3()->create();
+    $business = Business::factory()->reviewingAction3()->create();
 
-    Event::fake([AccountUpdated::class]);
+    Event::fake([BusinessUpdated::class]);
 
     Livewire::actingAs($user)
-        ->test(KycApplicationDetail::class, ['account' => $account])
+        ->test(KycApplicationDetail::class, ['business' => $business])
         ->call('approve');
 
-    Event::assertDispatched(AccountUpdated::class);
+    Event::assertDispatched(BusinessUpdated::class);
 });

@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('business_support_tickets', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('account_id')->constrained('accounts')->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('subject');
             $table->string('status');
             $table->string('sentiment')->nullable();

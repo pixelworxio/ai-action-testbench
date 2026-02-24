@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\Account;
+use App\Models\Business;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +20,7 @@ final class BusinessUserFactory extends Factory
             : null;
 
         return [
-            'account_id' => Account::factory(),
+            'account_id' => Business::factory(),
             'name' => fake()->name(),
             'email' => fake()->safeEmail(),
             'role' => fake()->randomElement(['admin', 'member', 'member', 'member', 'viewer']),

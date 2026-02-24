@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\Account;
+use App\Models\Business;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -24,7 +24,7 @@ final class BusinessFeatureUsageFactory extends Factory
     public function definition(): array
     {
         return [
-            'account_id' => Account::factory(),
+            'account_id' => Business::factory(),
             'feature' => fake()->randomElement(self::$features),
             'metric' => fake()->randomElement(self::$metrics),
             'value' => fake()->randomFloat(2, 1, 500),

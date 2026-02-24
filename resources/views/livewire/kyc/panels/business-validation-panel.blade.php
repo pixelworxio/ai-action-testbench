@@ -1,7 +1,7 @@
 <div>
-    @if ($account->ai_business_validation)
+    @if ($business->ai_business_validation)
         @php
-            $bv = $account->ai_business_validation;
+            $bv = $business->ai_business_validation;
             $findings = $bv['findings'] ?? [];
             $passCnt = collect($findings)->where('status', 'pass')->count();
             $warnCnt = collect($findings)->where('status', 'warn')->count();

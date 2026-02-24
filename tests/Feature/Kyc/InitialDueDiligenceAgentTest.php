@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Ai\Agents\Kyc\InitialDueDiligenceAgent;
 use App\Ai\DTOs\Kyc\DueDiligenceResult;
-use App\Events\AccountUpdated;
 use App\Events\BusinessApplicationSubmitted;
+use App\Events\BusinessUpdated;
 use App\Jobs\RunInitialDueDiligenceJob;
-use App\Models\Account;
+use App\Models\Business;
 use App\Models\BusinessApplication;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -31,19 +31,19 @@ beforeEach(function (): void {
 });
 
 it('maps structured output to DueDiligenceResult DTO', function (): void {
-    $account = Account::factory()->create();
+    $business = Business::factory()->create();
 
-    $job = new RunInitialDueDiligenceJob($account);
+    $job = new RunInitialDueDiligenceJob($business);
     $job->handle(new FakeAgentAction);
 
-    $account->refresh();
+    $business->refresh();
 
-    expect($account->ai_due_diligence)->toBeArray()
-        ->and($account->ai_due_diligence['completeness_score'])->toBe(85)
-        ->and($account->ai_due_diligence['recommended_priority'])->toBe('standard')
-        ->and($account->ai_due_diligence['identity_consistency_score'])->toBe(0.87);
+    expect($business->ai_due_diligence)->toBeArray()
+        ->and($business->ai_due_diligence['completeness_score'])->toBe(85)
+        ->and($business->ai_due_diligence['recommended_priority'])->toBe('standard')
+        ->and($business->ai_due_diligence['identity_consistency_score'])->toBe(0.87);
 
-    $dto = DueDiligenceResult::fromArray($account->ai_due_diligence);
+    $dto = DueDiligenceResult::fromArray($business->ai_due_diligence);
     expect($dto)->toBeInstanceOf(DueDiligenceResult::class)
         ->and($dto->completenessScore)->toBe(85)
         ->and($dto->recommendedPriority)->toBe('standard')
@@ -55,46 +55,46 @@ it('dispatches RunInitialDueDiligenceJob when BusinessApplicationSubmitted fires
     Queue::fake();
 
     $application = BusinessApplication::factory()->create();
-    Account::factory()->for($application, 'businessApplication')->create();
+    Business::factory()->for($application, 'businessApplication')->create();
 
     BusinessApplicationSubmitted::dispatch($application);
 
     Queue::assertPushed(RunInitialDueDiligenceJob::class);
 });
 
-it('broadcasts AccountUpdated after job completes', function (): void {
-    Event::fake([AccountUpdated::class]);
+it('broadcasts BusinessUpdated after job completes', function (): void {
+    Event::fake([BusinessUpdated::class]);
 
-    $account = Account::factory()->create();
-    $job = new RunInitialDueDiligenceJob($account);
+    $business = Business::factory()->create();
+    $job = new RunInitialDueDiligenceJob($business);
     $job->handle(new FakeAgentAction);
 
-    Event::assertDispatched(AccountUpdated::class, fn (AccountUpdated $event): bool => $event->account->id === $account->id);
+    Event::assertDispatched(BusinessUpdated::class, fn (BusinessUpdated $event): bool => $event->business->id === $business->id);
 });
 
 it('sets status to reviewing after job completes', function (): void {
-    $account = Account::factory()->create(['status' => 'pending']);
+    $business = Business::factory()->create(['status' => 'pending']);
 
-    $job = new RunInitialDueDiligenceJob($account);
+    $job = new RunInitialDueDiligenceJob($business);
     $job->handle(new FakeAgentAction);
 
-    expect($account->fresh()->status)->toBe('reviewing');
+    expect($business->fresh()->status)->toBe('reviewing');
 });
 
-it('broadcasts AccountUpdated on job failure', function (): void {
-    Event::fake([AccountUpdated::class]);
+it('broadcasts BusinessUpdated on job failure', function (): void {
+    Event::fake([BusinessUpdated::class]);
 
-    $account = Account::factory()->create(['status' => 'pending']);
-    $job = new RunInitialDueDiligenceJob($account);
+    $business = Business::factory()->create(['status' => 'pending']);
+    $job = new RunInitialDueDiligenceJob($business);
     $job->failed(new RuntimeException('AI provider error'));
 
-    Event::assertDispatched(AccountUpdated::class);
+    Event::assertDispatched(BusinessUpdated::class);
 });
 
 it('calls the agent', function (): void {
-    $account = Account::factory()->create();
+    $business = Business::factory()->create();
 
-    $job = new RunInitialDueDiligenceJob($account);
+    $job = new RunInitialDueDiligenceJob($business);
     $job->handle(new FakeAgentAction);
 
     FakeAgentAction::assertAgentCalled(InitialDueDiligenceAgent::class);

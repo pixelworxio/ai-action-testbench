@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Ai\Agents\Kyc\KycRiskAssessmentAgent;
 use App\Ai\DTOs\Kyc\KycRiskAssessmentResult;
-use App\Models\Account;
+use App\Models\Business;
 use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
 use Pixelworxio\LaravelAiAction\Testing\FakeAgentAction;
 
@@ -28,10 +28,10 @@ beforeEach(function (): void {
 });
 
 it('maps structured output to KycRiskAssessmentResult DTO', function (): void {
-    $account = Account::factory()->withBusinessValidation()->create();
-    $context = AgentContext::fromRecord($account)
-        ->withMeta('due_diligence', $account->ai_due_diligence)
-        ->withMeta('business_validation', $account->ai_business_validation);
+    $business = Business::factory()->withBusinessValidation()->create();
+    $context = AgentContext::fromRecord($business)
+        ->withMeta('due_diligence', $business->ai_due_diligence)
+        ->withMeta('business_validation', $business->ai_business_validation);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new KycRiskAssessmentAgent, $context);
@@ -49,8 +49,8 @@ it('maps structured output to KycRiskAssessmentResult DTO', function (): void {
 });
 
 it('risk score is within 0–100 range', function (): void {
-    $account = Account::factory()->withBusinessValidation()->create();
-    $context = AgentContext::fromRecord($account);
+    $business = Business::factory()->withBusinessValidation()->create();
+    $context = AgentContext::fromRecord($business);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new KycRiskAssessmentAgent, $context);
@@ -62,8 +62,8 @@ it('risk score is within 0–100 range', function (): void {
 });
 
 it('decision memo is non-empty', function (): void {
-    $account = Account::factory()->withBusinessValidation()->create();
-    $context = AgentContext::fromRecord($account);
+    $business = Business::factory()->withBusinessValidation()->create();
+    $context = AgentContext::fromRecord($business);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new KycRiskAssessmentAgent, $context);
@@ -74,10 +74,10 @@ it('decision memo is non-empty', function (): void {
 });
 
 it('consumes both prior results from context meta', function (): void {
-    $account = Account::factory()->withBusinessValidation()->create();
-    $context = AgentContext::fromRecord($account)
-        ->withMeta('due_diligence', $account->ai_due_diligence)
-        ->withMeta('business_validation', $account->ai_business_validation);
+    $business = Business::factory()->withBusinessValidation()->create();
+    $context = AgentContext::fromRecord($business)
+        ->withMeta('due_diligence', $business->ai_due_diligence)
+        ->withMeta('business_validation', $business->ai_business_validation);
 
     expect($context->meta)->toHaveKeys(['due_diligence', 'business_validation']);
 
@@ -88,16 +88,16 @@ it('consumes both prior results from context meta', function (): void {
 });
 
 it('saves output to account ai_kyc_assessment', function (): void {
-    $account = Account::factory()->withBusinessValidation()->create();
-    $context = AgentContext::fromRecord($account);
+    $business = Business::factory()->withBusinessValidation()->create();
+    $context = AgentContext::fromRecord($business);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new KycRiskAssessmentAgent, $context);
 
-    $account->update(['ai_kyc_assessment' => $result->structured]);
-    $account->refresh();
+    $business->update(['ai_kyc_assessment' => $result->structured]);
+    $business->refresh();
 
-    expect($account->ai_kyc_assessment)->toBeArray()
-        ->and($account->ai_kyc_assessment['risk_score'])->toBe(22)
-        ->and($account->ai_kyc_assessment['risk_level'])->toBe('low');
+    expect($business->ai_kyc_assessment)->toBeArray()
+        ->and($business->ai_kyc_assessment['risk_score'])->toBe(22)
+        ->and($business->ai_kyc_assessment['risk_level'])->toBe('low');
 });

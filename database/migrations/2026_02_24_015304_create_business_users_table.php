@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('business_users', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('account_id')->constrained('accounts')->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('name');
             $table->string('email');
             $table->string('role');

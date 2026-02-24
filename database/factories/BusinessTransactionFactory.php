@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
-use App\Models\Account;
+use App\Models\Business;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -36,7 +36,7 @@ final class BusinessTransactionFactory extends Factory
         $type = fake()->randomElement(['purchase', 'purchase', 'purchase', 'refund', 'payout']);
 
         return [
-            'account_id' => Account::factory(),
+            'account_id' => Business::factory(),
             'type' => $type,
             'amount' => $this->amountForType($type),
             'description' => $this->descriptionForType($type),

@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('business_transactions', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('account_id')->constrained('accounts')->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('type');
             $table->decimal('amount', 10, 2);
             $table->string('description');

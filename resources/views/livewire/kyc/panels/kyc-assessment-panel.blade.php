@@ -1,7 +1,7 @@
 <div>
-    @if ($account->ai_kyc_assessment)
+    @if ($business->ai_kyc_assessment)
         @php
-            $kyc = $account->ai_kyc_assessment;
+            $kyc = $business->ai_kyc_assessment;
             $riskLevel = $kyc['risk_level'] ?? 'medium';
             $riskScore = $kyc['risk_score'] ?? 0;
             $riskColor = match($riskLevel) {

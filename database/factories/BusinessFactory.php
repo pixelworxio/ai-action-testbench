@@ -8,9 +8,9 @@ use App\Models\BusinessApplication;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<\App\Models\Account>
+ * @extends Factory<\App\Models\Business>
  */
-final class AccountFactory extends Factory
+final class BusinessFactory extends Factory
 {
     /** @return array<string, mixed> */
     public function definition(): array
@@ -28,7 +28,7 @@ final class AccountFactory extends Factory
         ];
     }
 
-    /** Account has completed due diligence — status moves to reviewing. */
+    /** Business has completed due diligence — status moves to reviewing. */
     public function withDueDiligence(): static
     {
         return $this->state(fn (array $attributes): array => [
@@ -37,7 +37,7 @@ final class AccountFactory extends Factory
         ]);
     }
 
-    /** Account has completed due diligence and business validation. */
+    /** Business has completed due diligence and business validation. */
     public function withBusinessValidation(): static
     {
         return $this->withDueDiligence()->state(fn (array $attributes): array => [
@@ -45,7 +45,7 @@ final class AccountFactory extends Factory
         ]);
     }
 
-    /** Account has completed all three KYC actions. */
+    /** Business has completed all three KYC actions. */
     public function withKycAssessment(string $riskLevel = 'medium'): static
     {
         return $this->withBusinessValidation()->state(fn (array $attributes): array => [
@@ -304,7 +304,7 @@ final class AccountFactory extends Factory
         return [
             'active_users' => fake()->numberBetween(1, 25),
             'engagement_summary' => fake()->randomElement([
-                'Account shows consistent engagement across core features with recent login activity from multiple users.',
+                'Business shows consistent engagement across core features with recent login activity from multiple users.',
                 'Moderate engagement with sporadic usage patterns. Two primary users account for most activity.',
                 'High engagement with strong feature adoption across reporting and invoicing modules.',
             ]),
@@ -335,12 +335,12 @@ final class AccountFactory extends Factory
                 'Document generation adoption is low — feature walkthrough suggested',
             ], fake()->numberBetween(0, 2)),
             'upsell_opportunities' => fake()->randomElements([
-                'Account transaction volume warrants a higher plan tier',
+                'Business transaction volume warrants a higher plan tier',
                 'User seat utilisation is at capacity — upgrade conversation recommended',
                 'API usage patterns suggest integration expansion potential',
             ], fake()->numberBetween(0, 2)),
             'summary_memo' => fake()->randomElement([
-                'Account is performing well with consistent usage. A proactive check-in to discuss growth plans and feature expansion would be timely.',
+                'Business is performing well with consistent usage. A proactive check-in to discuss growth plans and feature expansion would be timely.',
                 'Engagement is moderate. An onboarding review session would help drive adoption of underutilised features and reduce churn risk.',
                 'Strong account health across all dimensions. Consider a strategic review to identify upsell opportunities.',
             ]),

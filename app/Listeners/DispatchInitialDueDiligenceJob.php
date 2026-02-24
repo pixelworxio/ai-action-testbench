@@ -6,16 +6,16 @@ namespace App\Listeners;
 
 use App\Events\BusinessApplicationSubmitted;
 use App\Jobs\RunInitialDueDiligenceJob;
-use App\Models\Account;
+use App\Models\Business;
 
 final class DispatchInitialDueDiligenceJob
 {
     public function handle(BusinessApplicationSubmitted $event): void
     {
-        $account = Account::query()
+        $business = Business::query()
             ->where('business_application_id', $event->businessApplication->id)
             ->firstOrFail();
 
-        RunInitialDueDiligenceJob::dispatch($account);
+        RunInitialDueDiligenceJob::dispatch($business);
     }
 }

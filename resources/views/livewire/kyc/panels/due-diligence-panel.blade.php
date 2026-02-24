@@ -1,7 +1,7 @@
 <div>
-    @if ($account->ai_due_diligence)
+    @if ($business->ai_due_diligence)
         @php
-            $dd = $account->ai_due_diligence;
+            $dd = $business->ai_due_diligence;
             $priority = $dd['recommended_priority'] ?? 'standard';
             $priorityColor = match($priority) {
                 'standard' => 'green',
@@ -125,7 +125,7 @@
             </div>
         </div>
 
-    @elseif ($account->status === 'pending')
+    @elseif ($business->status === 'pending')
         <div class="px-6 py-10 text-center">
             <flux:icon.clock class="size-10 mx-auto text-yellow-400 mb-3" />
             <flux:heading size="lg" class="mb-1">Pending Analysis</flux:heading>

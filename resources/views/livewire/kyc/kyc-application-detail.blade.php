@@ -2,9 +2,9 @@
     class="px-4 py-8"
     x-data
     x-init="
-        Echo.channel('account.{{ $account->id }}')
-            .listen('.AccountUpdated', () => {
-                $wire.handleAccountUpdated()
+        Echo.channel('business.{{ $business->id }}')
+            .listen('.BusinessUpdated', () => {
+                $wire.handleBusinessUpdated()
             })
     "
 >
@@ -18,8 +18,8 @@
 
     {{-- Header --}}
     @php
-        $app = $account->businessApplication;
-        $statusColor = match($account->status) {
+        $app = $business->businessApplication;
+        $statusColor = match($business->status) {
             'pending'   => 'yellow',
             'reviewing' => 'sky',
             'approved'  => 'green',
@@ -34,7 +34,7 @@
             <flux:avatar
                 name="{{ $app->company_name }}"
                 color="auto"
-                color:seed="{{ $account->id }}"
+                color:seed="{{ $business->id }}"
                 size="lg"
                 circle
             />
@@ -42,7 +42,7 @@
                 <div class="flex items-center gap-3">
                     <flux:heading size="xl">{{ $app->company_name }}</flux:heading>
                     <flux:badge variant="solid" color="{{ $statusColor }}" rounded>
-                        {{ ucfirst($account->status) }}
+                        {{ ucfirst($business->status) }}
                     </flux:badge>
                 </div>
                 <div class="flex items-center gap-2 mt-1.5 flex-wrap">
@@ -58,7 +58,7 @@
         </div>
 
         {{-- Ops decision buttons — only shown after KYC assessment complete --}}
-        @if ($account->ai_kyc_assessment && ! in_array($account->status, ['approved', 'rejected']))
+        @if ($business->ai_kyc_assessment && ! in_array($business->status, ['approved', 'rejected']))
             <div class="flex items-center gap-2">
                 <flux:button wire:click="approve" wire:confirm="Approve this application?" variant="primary" size="sm" icon="check">
                     Approve
@@ -70,10 +70,10 @@
                     Reject
                 </flux:button>
             </div>
-        @elseif (in_array($account->status, ['approved', 'rejected', 'flagged']) && $account->reviewed_by)
+        @elseif (in_array($business->status, ['approved', 'rejected', 'flagged']) && $business->reviewed_by)
             <div class="text-right">
-                <flux:text class="text-xs text-zinc-400">Decision by {{ $account->reviewed_by }}</flux:text>
-                <flux:text class="text-xs text-zinc-400">{{ $account->reviewed_at?->diffForHumans() }}</flux:text>
+                <flux:text class="text-xs text-zinc-400">Decision by {{ $business->reviewed_by }}</flux:text>
+                <flux:text class="text-xs text-zinc-400">{{ $business->reviewed_at?->diffForHumans() }}</flux:text>
             </div>
         @endif
     </div>
@@ -103,8 +103,8 @@
         </div>
         <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
             <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-1">Submitted</flux:text>
-            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $account->created_at->format('M j, Y') }}</p>
-            <p class="text-xs text-zinc-400">{{ $account->created_at->diffForHumans() }}</p>
+            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $business->created_at->format('M j, Y') }}</p>
+            <p class="text-xs text-zinc-400">{{ $business->created_at->diffForHumans() }}</p>
         </div>
     </div>
 
@@ -115,8 +115,8 @@
 
             {{-- Step 1: Due Diligence --}}
             @php
-                $step1Done = $account->ai_due_diligence !== null;
-                $step1Pending = $account->status === 'pending' && !$step1Done;
+                $step1Done = $business->ai_due_diligence !== null;
+                $step1Pending = $business->status === 'pending' && !$step1Done;
             @endphp
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-3 p-3 rounded-lg {{ $step1Done ? 'bg-green-50 dark:bg-green-950/30' : ($step1Pending ? 'bg-yellow-50 dark:bg-yellow-950/20' : 'bg-zinc-50 dark:bg-zinc-800/50') }}">
@@ -142,7 +142,7 @@
 
             {{-- Step 2: Business Validation --}}
             @php
-                $step2Done = $account->ai_business_validation !== null;
+                $step2Done = $business->ai_business_validation !== null;
                 $step2Locked = !$step1Done;
             @endphp
             <div class="flex-1 min-w-0">
@@ -178,7 +178,7 @@
 
             {{-- Step 3: KYC Risk Assessment --}}
             @php
-                $step3Done = $account->ai_kyc_assessment !== null;
+                $step3Done = $business->ai_kyc_assessment !== null;
                 $step3Locked = !$step2Done;
             @endphp
             <div class="flex-1 min-w-0">
@@ -213,16 +213,16 @@
     {{-- AI Action Panels --}}
     <div class="space-y-6">
 
-        @island('due-diligence-{{ $account->id }}')
-            <livewire:kyc.panels.due-diligence-panel :account="$account" :key="'ddp-'.$account->id" />
+        @island('due-diligence-{{ $business->id }}')
+            <livewire:kyc.panels.due-diligence-panel :business="$business" :key="'ddp-'.$business->id" />
         @endisland
 
-        @island('business-validation-{{ $account->id }}')
-            <livewire:kyc.panels.business-validation-panel :account="$account" :key="'bvp-'.$account->id" />
+        @island('business-validation-{{ $business->id }}')
+            <livewire:kyc.panels.business-validation-panel :business="$business" :key="'bvp-'.$business->id" />
         @endisland
 
-        @island('kyc-assessment-{{ $account->id }}')
-            <livewire:kyc.panels.kyc-assessment-panel :account="$account" :key="'kap-'.$account->id" />
+        @island('kyc-assessment-{{ $business->id }}')
+            <livewire:kyc.panels.kyc-assessment-panel :business="$business" :key="'kap-'.$business->id" />
         @endisland
 
         {{-- Usage Analysis --}}
@@ -238,11 +238,11 @@
                     wire:loading.attr="disabled"
                     wire:target="runUsageAnalysis"
                     size="sm"
-                    variant="{{ $account->ai_usage_analysis ? 'ghost' : 'primary' }}"
-                    icon="{{ $account->ai_usage_analysis ? 'arrow-path' : 'sparkles' }}"
+                    variant="{{ $business->ai_usage_analysis ? 'ghost' : 'primary' }}"
+                    icon="{{ $business->ai_usage_analysis ? 'arrow-path' : 'sparkles' }}"
                 >
                     <span wire:loading.remove wire:target="runUsageAnalysis">
-                        {{ $account->ai_usage_analysis ? 'Re-analyze' : 'Analyze Usage' }}
+                        {{ $business->ai_usage_analysis ? 'Re-analyze' : 'Analyze Usage' }}
                     </span>
                     <span wire:loading wire:target="runUsageAnalysis">Analyzing…</span>
                 </flux:button>
@@ -257,8 +257,8 @@
                 </div>
             </div>
 
-            @island('usage-analysis-{{ $account->id }}')
-                <livewire:kyc.panels.usage-analysis-panel :account="$account" :key="'uap-'.$account->id" />
+            @island('usage-analysis-{{ $business->id }}')
+                <livewire:kyc.panels.usage-analysis-panel :business="$business" :key="'uap-'.$business->id" />
             @endisland
         </div>
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Ai\Agents\Kyc\BusinessValidationAgent;
 use App\Ai\DTOs\Kyc\BusinessValidationResult;
-use App\Models\Account;
+use App\Models\Business;
 use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
 use Pixelworxio\LaravelAiAction\Testing\FakeAgentAction;
 
@@ -34,9 +34,9 @@ beforeEach(function (): void {
 });
 
 it('maps structured output to BusinessValidationResult DTO with nested DTOs', function (): void {
-    $account = Account::factory()->withDueDiligence()->create();
-    $context = AgentContext::fromRecord($account)
-        ->withMeta('due_diligence', $account->ai_due_diligence);
+    $business = Business::factory()->withDueDiligence()->create();
+    $context = AgentContext::fromRecord($business)
+        ->withMeta('due_diligence', $business->ai_due_diligence);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new BusinessValidationAgent, $context);
@@ -54,8 +54,8 @@ it('maps structured output to BusinessValidationResult DTO with nested DTOs', fu
 });
 
 it('findings array maps to ValidationFinding DTOs with correct statuses', function (): void {
-    $account = Account::factory()->withDueDiligence()->create();
-    $context = AgentContext::fromRecord($account);
+    $business = Business::factory()->withDueDiligence()->create();
+    $context = AgentContext::fromRecord($business);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new BusinessValidationAgent, $context);
@@ -68,9 +68,9 @@ it('findings array maps to ValidationFinding DTOs with correct statuses', functi
 });
 
 it('passes due_diligence meta to context', function (): void {
-    $account = Account::factory()->withDueDiligence()->create();
-    $context = AgentContext::fromRecord($account)
-        ->withMeta('due_diligence', $account->ai_due_diligence);
+    $business = Business::factory()->withDueDiligence()->create();
+    $context = AgentContext::fromRecord($business)
+        ->withMeta('due_diligence', $business->ai_due_diligence);
 
     $runner = new FakeAgentAction;
     $runner->execute(new BusinessValidationAgent, $context);
@@ -79,16 +79,16 @@ it('passes due_diligence meta to context', function (): void {
 });
 
 it('saves output to account ai_business_validation', function (): void {
-    $account = Account::factory()->withDueDiligence()->create();
-    $context = AgentContext::fromRecord($account)
-        ->withMeta('due_diligence', $account->ai_due_diligence);
+    $business = Business::factory()->withDueDiligence()->create();
+    $context = AgentContext::fromRecord($business)
+        ->withMeta('due_diligence', $business->ai_due_diligence);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new BusinessValidationAgent, $context);
 
-    $account->update(['ai_business_validation' => $result->structured]);
-    $account->refresh();
+    $business->update(['ai_business_validation' => $result->structured]);
+    $business->refresh();
 
-    expect($account->ai_business_validation)->toBeArray()
-        ->and($account->ai_business_validation['years_in_operation_estimate'])->toBe('3–7 years');
+    expect($business->ai_business_validation)->toBeArray()
+        ->and($business->ai_business_validation['years_in_operation_estimate'])->toBe('3–7 years');
 });

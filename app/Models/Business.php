@@ -9,10 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Account extends Model
+class Business extends Model
 {
-    /** @use HasFactory<\Database\Factories\AccountFactory> */
+    /** @use HasFactory<\Database\Factories\BusinessFactory> */
     use HasFactory;
+
+    protected $table = 'businesses';
 
     protected $fillable = [
         'business_application_id',
@@ -45,21 +47,21 @@ class Account extends Model
 
     public function businessUsers(): HasMany
     {
-        return $this->hasMany(BusinessUser::class);
+        return $this->hasMany(BusinessUser::class, 'account_id');
     }
 
     public function businessTransactions(): HasMany
     {
-        return $this->hasMany(BusinessTransaction::class);
+        return $this->hasMany(BusinessTransaction::class, 'account_id');
     }
 
     public function businessFeatureUsages(): HasMany
     {
-        return $this->hasMany(BusinessFeatureUsage::class);
+        return $this->hasMany(BusinessFeatureUsage::class, 'account_id');
     }
 
     public function businessSupportTickets(): HasMany
     {
-        return $this->hasMany(BusinessSupportTicket::class);
+        return $this->hasMany(BusinessSupportTicket::class, 'account_id');
     }
 }

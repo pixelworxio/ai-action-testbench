@@ -12,7 +12,7 @@ return new class extends Migration
     {
         Schema::create('business_feature_usages', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('account_id')->constrained('accounts')->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('feature');
             $table->string('metric');
             $table->decimal('value', 10, 2);

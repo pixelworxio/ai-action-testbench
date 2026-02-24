@@ -43,8 +43,8 @@ class BusinessApplication extends Model
         ];
     }
 
-    public function account(): HasOne
+    public function business(): HasOne
     {
-        return $this->hasOne(Account::class);
+        return $this->hasOne(Business::class, 'business_application_id');
     }
 }

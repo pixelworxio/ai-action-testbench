@@ -14,16 +14,16 @@
 
     {{-- Summary stats --}}
     @php
-        $pending   = $accounts->where('status', 'pending')->count();
-        $reviewing = $accounts->where('status', 'reviewing')->count();
-        $approved  = $accounts->where('status', 'approved')->count();
-        $flagged   = $accounts->where('status', 'flagged')->count();
+        $pending   = $businesses->where('status', 'pending')->count();
+        $reviewing = $businesses->where('status', 'reviewing')->count();
+        $approved  = $businesses->where('status', 'approved')->count();
+        $flagged   = $businesses->where('status', 'flagged')->count();
     @endphp
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
             <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-1">Total</flux:text>
-            <p class="text-2xl font-bold text-zinc-900 dark:text-white tabular-nums">{{ $accounts->count() }}</p>
+            <p class="text-2xl font-bold text-zinc-900 dark:text-white tabular-nums">{{ $businesses->count() }}</p>
         </div>
         <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
             <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-1">Reviewing</flux:text>
@@ -53,10 +53,10 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
-                @foreach ($accounts as $account)
+                @foreach ($businesses as $business)
                     @php
-                        $app = $account->businessApplication;
-                        $statusColor = match($account->status) {
+                        $app = $business->businessApplication;
+                        $statusColor = match($business->status) {
                             'pending'   => 'yellow',
                             'reviewing' => 'sky',
                             'approved'  => 'green',
@@ -64,24 +64,24 @@
                             'rejected'  => 'red',
                             default     => 'zinc',
                         };
-                        $rowHighlight = match($account->status) {
+                        $rowHighlight = match($business->status) {
                             'flagged'  => 'bg-amber-50/30 dark:bg-amber-950/10',
                             'rejected' => 'bg-red-50/30 dark:bg-red-950/10',
                             default    => '',
                         };
-                        $step1 = $account->ai_due_diligence !== null;
-                        $step2 = $account->ai_business_validation !== null;
-                        $step3 = $account->ai_kyc_assessment !== null;
+                        $step1 = $business->ai_due_diligence !== null;
+                        $step2 = $business->ai_business_validation !== null;
+                        $step3 = $business->ai_kyc_assessment !== null;
                     @endphp
-                    <tr wire:key="row-{{ $account->id }}" class="group transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50 {{ $rowHighlight }}">
+                    <tr wire:key="row-{{ $business->id }}" class="group transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50 {{ $rowHighlight }}">
 
                         {{-- Business --}}
                         <td class="px-5 py-4 whitespace-nowrap">
-                            <a href="{{ route('kyc.detail', $account) }}" wire:navigate class="flex items-center gap-3 group/link">
+                            <a href="{{ route('kyc.detail', $business) }}" wire:navigate class="flex items-center gap-3 group/link">
                                 <flux:avatar
                                     name="{{ $app->company_name }}"
                                     color="auto"
-                                    color:seed="{{ $account->id }}"
+                                    color:seed="{{ $business->id }}"
                                     size="sm"
                                     circle
                                 />
@@ -102,7 +102,7 @@
                         {{-- Status --}}
                         <td class="px-5 py-4 whitespace-nowrap text-center">
                             <flux:badge variant="solid" color="{{ $statusColor }}" size="sm" rounded>
-                                {{ ucfirst($account->status) }}
+                                {{ ucfirst($business->status) }}
                             </flux:badge>
                         </td>
 
@@ -124,13 +124,13 @@
 
                         {{-- Submitted --}}
                         <td class="px-5 py-4 whitespace-nowrap text-right">
-                            <flux:text class="text-xs text-zinc-400">{{ $account->created_at->diffForHumans() }}</flux:text>
+                            <flux:text class="text-xs text-zinc-400">{{ $business->created_at->diffForHumans() }}</flux:text>
                         </td>
 
                         {{-- Actions --}}
                         <td class="px-5 py-4 whitespace-nowrap text-right">
                             <flux:button
-                                href="{{ route('kyc.detail', $account) }}"
+                                href="{{ route('kyc.detail', $business) }}"
                                 wire:navigate
                                 size="xs"
                                 variant="ghost"

@@ -8,8 +8,8 @@ use App\Ai\Agents\Kyc\AccountUsageAnalysisAgent;
 use App\Ai\Agents\Kyc\BusinessValidationAgent;
 use App\Ai\Agents\Kyc\KycRiskAssessmentAgent;
 use App\Ai\DTOs\Kyc\UsageAnalysisSummary;
-use App\Events\AccountUpdated;
-use App\Models\Account;
+use App\Events\BusinessUpdated;
+use App\Models\Business;
 use Carbon\Carbon;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
@@ -21,7 +21,7 @@ use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
 #[Layout('layouts.app')]
 final class KycApplicationDetail extends Component
 {
-    public Account $account;
+    public Business $business;
 
     public bool $runningValidation = false;
 
@@ -33,41 +33,41 @@ final class KycApplicationDetail extends Component
     {
         $this->runningValidation = true;
 
-        $context = AgentContext::fromRecord($this->account)
-            ->withMeta('due_diligence', $this->account->ai_due_diligence);
+        $context = AgentContext::fromRecord($this->business)
+            ->withMeta('due_diligence', $this->business->ai_due_diligence);
 
         $result = $runner->execute(new BusinessValidationAgent, $context);
 
-        $this->account->update([
+        $this->business->update([
             'ai_business_validation' => $result->structured,
         ]);
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
 
         $this->runningValidation = false;
     }
 
     public function runKycAssessment(RunAgentAction $runner): void
     {
-        if (is_null($this->account->ai_business_validation)) {
+        if (is_null($this->business->ai_business_validation)) {
             return;
         }
 
         $this->runningAssessment = true;
 
-        $context = AgentContext::fromRecord($this->account)
-            ->withMeta('due_diligence', $this->account->ai_due_diligence)
-            ->withMeta('business_validation', $this->account->ai_business_validation);
+        $context = AgentContext::fromRecord($this->business)
+            ->withMeta('due_diligence', $this->business->ai_due_diligence)
+            ->withMeta('business_validation', $this->business->ai_business_validation);
 
         $result = $runner->execute(new KycRiskAssessmentAgent, $context);
 
-        $this->account->update([
+        $this->business->update([
             'ai_kyc_assessment' => $result->structured,
         ]);
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
 
         $this->runningAssessment = false;
     }
@@ -78,72 +78,72 @@ final class KycApplicationDetail extends Component
 
         $summary = $this->buildUsageAnalysisSummary();
 
-        $context = AgentContext::fromRecord($this->account)
+        $context = AgentContext::fromRecord($this->business)
             ->withMeta('usage_summary', $summary->toArray());
 
         $result = $runner->execute(new AccountUsageAnalysisAgent, $context);
 
-        $this->account->update([
+        $this->business->update([
             'ai_usage_analysis' => $result->structured,
             'ai_usage_analyzed_at' => now(),
         ]);
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
 
         $this->runningUsageAnalysis = false;
     }
 
     public function approve(): void
     {
-        $this->account->update([
+        $this->business->update([
             'status' => 'approved',
             'reviewed_by' => auth()->user()->name,
             'reviewed_at' => now(),
         ]);
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
     }
 
     public function flag(): void
     {
-        $this->account->update([
+        $this->business->update([
             'status' => 'flagged',
             'reviewed_by' => auth()->user()->name,
             'reviewed_at' => now(),
         ]);
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
     }
 
     public function reject(): void
     {
-        $this->account->update([
+        $this->business->update([
             'status' => 'rejected',
             'reviewed_by' => auth()->user()->name,
             'reviewed_at' => now(),
         ]);
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
     }
 
-    #[On('echo:account.{account.id},AccountUpdated')]
-    public function handleAccountUpdated(): void
+    #[On('echo:business.{business.id},BusinessUpdated')]
+    public function handleBusinessUpdated(): void
     {
-        $this->account->refresh();
+        $this->business->refresh();
     }
 
     private function buildUsageAnalysisSummary(): UsageAnalysisSummary
     {
-        $account = $this->account;
+        $business = $this->business;
         $now = Carbon::now();
         $thirtyDaysAgo = $now->copy()->subDays(30);
         $ninetyDaysAgo = $now->copy()->subDays(90);
 
-        $users = $account->businessUsers()->get();
+        $users = $business->businessUsers()->get();
         $totalUsers = $users->count();
         $activeUsersLast30Days = $users->filter(
             fn ($u): bool => $u->last_active_at !== null && $u->last_active_at->gte($thirtyDaysAgo)
@@ -154,7 +154,7 @@ final class KycApplicationDetail extends Component
 
         $usersByRole = $users->groupBy('role')->map->count()->toArray();
 
-        $transactions = $account->businessTransactions()->get();
+        $transactions = $business->businessTransactions()->get();
         $lifetimeTransactionValue = (float) $transactions->sum('amount');
         $totalTransactionCount = $transactions->count();
 
@@ -168,13 +168,13 @@ final class KycApplicationDetail extends Component
             ->map->count()
             ->toArray();
 
-        $featureUsages = $account->businessFeatureUsages()->get();
+        $featureUsages = $business->businessFeatureUsages()->get();
         $featureUsageByPeriod = [];
         foreach ($featureUsages as $usage) {
             $featureUsageByPeriod[$usage->feature][$usage->period][$usage->metric] = (float) $usage->value;
         }
 
-        $tickets = $account->businessSupportTickets()->get();
+        $tickets = $business->businessSupportTickets()->get();
         $totalSupportTickets = $tickets->count();
         $openTickets = $tickets->where('status', 'open')->count();
         $escalatedTickets = $tickets->where('status', 'escalated')->count();
@@ -214,6 +214,6 @@ final class KycApplicationDetail extends Component
     public function render(): View
     {
         return view('livewire.kyc.kyc-application-detail')
-            ->title($this->account->businessApplication->company_name.' — KYC Review');
+            ->title($this->business->businessApplication->company_name.' — KYC Review');
     }
 }

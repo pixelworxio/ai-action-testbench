@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Ai\Agents\Kyc\AccountUsageAnalysisAgent;
 use App\Ai\DTOs\Kyc\AccountUsageAnalysisResult;
 use App\Ai\DTOs\Kyc\UsageAnalysisSummary;
-use App\Models\Account;
+use App\Models\Business;
 use App\Models\BusinessTransaction;
 use App\Models\BusinessUser;
 use Pixelworxio\LaravelAiAction\DTOs\AgentContext;
@@ -34,8 +34,8 @@ beforeEach(function (): void {
 });
 
 it('maps structured output to AccountUsageAnalysisResult DTO', function (): void {
-    $account = Account::factory()->create();
-    $context = AgentContext::fromRecord($account)
+    $business = Business::factory()->create();
+    $context = AgentContext::fromRecord($business)
         ->withMeta('usage_summary', ['total_users' => 5]);
 
     $runner = new FakeAgentAction;
@@ -53,25 +53,25 @@ it('maps structured output to AccountUsageAnalysisResult DTO', function (): void
 });
 
 it('builds UsageAnalysisSummary with correct aggregations', function (): void {
-    $account = Account::factory()->create();
+    $business = Business::factory()->create();
 
-    BusinessUser::factory()->count(3)->for($account)->create([
+    BusinessUser::factory()->count(3)->for($business)->create([
         'last_active_at' => now()->subDays(5),
         'role' => 'member',
     ]);
-    BusinessUser::factory()->admin()->for($account)->create([
+    BusinessUser::factory()->admin()->for($business)->create([
         'last_active_at' => now()->subDays(45),
     ]);
 
-    BusinessTransaction::factory()->count(5)->purchase()->for($account)->create([
+    BusinessTransaction::factory()->count(5)->purchase()->for($business)->create([
         'transacted_at' => now()->subDays(3),
     ]);
-    BusinessTransaction::factory()->count(2)->refund()->for($account)->create([
+    BusinessTransaction::factory()->count(2)->refund()->for($business)->create([
         'transacted_at' => now()->subDays(10),
     ]);
 
-    $users = $account->businessUsers()->get();
-    $transactions = $account->businessTransactions()->get();
+    $users = $business->businessUsers()->get();
+    $transactions = $business->businessTransactions()->get();
 
     $thirtyDaysAgo = now()->subDays(30);
     $activeUsersLast30Days = $users->filter(
@@ -114,8 +114,8 @@ it('UsageAnalysisSummary toArray returns all expected keys', function (): void {
 });
 
 it('passes usage_summary meta to context', function (): void {
-    $account = Account::factory()->create();
-    $context = AgentContext::fromRecord($account)
+    $business = Business::factory()->create();
+    $context = AgentContext::fromRecord($business)
         ->withMeta('usage_summary', ['total_users' => 5]);
 
     expect($context->meta)->toHaveKey('usage_summary');
@@ -127,8 +127,8 @@ it('passes usage_summary meta to context', function (): void {
 });
 
 it('stores analyzed_at in result', function (): void {
-    $account = Account::factory()->create();
-    $context = AgentContext::fromRecord($account);
+    $business = Business::factory()->create();
+    $context = AgentContext::fromRecord($business);
 
     $runner = new FakeAgentAction;
     $result = $runner->execute(new AccountUsageAnalysisAgent, $context);

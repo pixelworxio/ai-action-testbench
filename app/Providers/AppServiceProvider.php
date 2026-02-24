@@ -24,9 +24,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Default: fake responses so the app works without an API key.
-        // To use real AI responses: add ANTHROPIC_API_KEY to .env
-        // and comment out this binding.
+        if (! config('ai-action.fake_responses')) {
+            return;
+        }
+
         $this->app->bind(
             \Pixelworxio\LaravelAiAction\Actions\RunAgentAction::class,
             function () {

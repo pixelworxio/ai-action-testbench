@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('accounts', function (Blueprint $table): void {
+        Schema::create('businesses', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('business_application_id')->constrained('business_applications')->cascadeOnDelete();
             $table->enum('status', ['pending', 'reviewing', 'approved', 'flagged', 'rejected'])->default('pending');
@@ -27,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('accounts');
+        Schema::dropIfExists('businesses');
     }
 };

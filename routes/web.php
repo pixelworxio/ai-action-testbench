@@ -26,7 +26,7 @@ Route::get('/kyc', KycApplicationsIndex::class)
     ->middleware(['auth', 'verified'])
     ->name('kyc.index');
 
-Route::get('/kyc/{account}', KycApplicationDetail::class)
+Route::get('/kyc/{business}', KycApplicationDetail::class)
     ->middleware(['auth', 'verified'])
     ->name('kyc.detail');
 

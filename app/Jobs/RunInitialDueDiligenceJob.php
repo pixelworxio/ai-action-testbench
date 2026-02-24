@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Ai\Agents\Kyc\InitialDueDiligenceAgent;
-use App\Events\AccountUpdated;
-use App\Models\Account;
+use App\Events\BusinessUpdated;
+use App\Models\Business;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Pixelworxio\LaravelAiAction\Actions\RunAgentAction;
@@ -16,26 +16,26 @@ final class RunInitialDueDiligenceJob implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly Account $account) {}
+    public function __construct(public readonly Business $business) {}
 
     public function handle(RunAgentAction $runner): void
     {
-        $context = AgentContext::fromRecord($this->account);
+        $context = AgentContext::fromRecord($this->business);
 
         $result = $runner->execute(new InitialDueDiligenceAgent, $context);
 
-        $this->account->update([
+        $this->business->update([
             'ai_due_diligence' => $result->structured,
             'status' => 'reviewing',
         ]);
 
-        $this->account->refresh();
+        $this->business->refresh();
 
-        AccountUpdated::dispatch($this->account);
+        BusinessUpdated::dispatch($this->business);
     }
 
     public function failed(\Throwable $exception): void
     {
-        AccountUpdated::dispatch($this->account->refresh());
+        BusinessUpdated::dispatch($this->business->refresh());
     }
 }

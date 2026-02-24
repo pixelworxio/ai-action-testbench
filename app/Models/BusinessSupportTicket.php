@@ -32,8 +32,8 @@ class BusinessSupportTicket extends Model
         ];
     }
 
-    public function account(): BelongsTo
+    public function business(): BelongsTo
     {
-        return $this->belongsTo(Account::class);
+        return $this->belongsTo(Business::class, 'account_id');
     }
 }

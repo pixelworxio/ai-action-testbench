@@ -1,7 +1,7 @@
 <div>
-    @if ($account->ai_usage_analysis)
+    @if ($business->ai_usage_analysis)
         @php
-            $ua = $account->ai_usage_analysis;
+            $ua = $business->ai_usage_analysis;
             $trend = $ua['transaction_volume_trend'] ?? 'stable';
             $trendColor = match($trend) {
                 'growing'  => 'green',
@@ -33,9 +33,9 @@
                     <flux:text class="text-sm text-zinc-500">
                         LTV ${{ number_format($ua['lifetime_value'] ?? 0, 0) }}
                     </flux:text>
-                    @if ($account->ai_usage_analyzed_at)
+                    @if ($business->ai_usage_analyzed_at)
                         <flux:text class="text-xs text-zinc-400">
-                            Analyzed {{ $account->ai_usage_analyzed_at->diffForHumans() }}
+                            Analyzed {{ $business->ai_usage_analyzed_at->diffForHumans() }}
                         </flux:text>
                     @endif
                 </div>
