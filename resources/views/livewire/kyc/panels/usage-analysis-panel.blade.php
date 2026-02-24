@@ -27,6 +27,7 @@
                 class="w-full flex items-center justify-between px-6 py-4 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
             >
                 <div class="flex items-center gap-3">
+                    <flux:icon.{{ $trendIcon }} class="size-5 {{ $trend === 'growing' ? 'text-green-500' : ($trend === 'declining' ? 'text-red-500' : 'text-sky-500') }}" />
                     <flux:badge variant="solid" color="{{ $trendColor }}" size="sm" rounded>
                         {{ ucfirst($trend) }}
                     </flux:badge>
@@ -44,25 +45,19 @@
 
             <div x-show="expanded" x-collapse class="p-6 space-y-6">
 
-                {{-- Engagement summary --}}
-                <div>
-                    <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Engagement Summary</flux:text>
-                    <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{{ $ua['engagement_summary'] }}</p>
-                </div>
-
                 {{-- Key metrics --}}
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-3">
                         <flux:text class="text-xs text-zinc-400 mb-1">Active Users</flux:text>
-                        <p class="text-xl font-bold text-zinc-900 dark:text-white tabular-nums">{{ $ua['active_users'] ?? '—' }}</p>
+                        <p class="text-2xl font-bold text-zinc-900 dark:text-white tabular-nums">{{ $ua['active_users'] ?? '—' }}</p>
                     </div>
                     <div class="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-3">
                         <flux:text class="text-xs text-zinc-400 mb-1">Lifetime Value</flux:text>
-                        <p class="text-xl font-bold text-zinc-900 dark:text-white tabular-nums">${{ number_format($ua['lifetime_value'] ?? 0, 0) }}</p>
+                        <p class="text-2xl font-bold text-zinc-900 dark:text-white tabular-nums">${{ number_format($ua['lifetime_value'] ?? 0, 0) }}</p>
                     </div>
                     <div class="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-3">
                         <flux:text class="text-xs text-zinc-400 mb-1">MoM Change</flux:text>
-                        <p class="text-xl font-bold tabular-nums {{ $changePct >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' }}">
+                        <p class="text-2xl font-bold tabular-nums {{ $changePct >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400' }}">
                             {{ $changePct >= 0 ? '+' : '' }}{{ number_format($changePct, 1) }}%
                         </p>
                     </div>
@@ -74,6 +69,47 @@
                         </div>
                     </div>
                 </div>
+
+                {{-- Engagement summary --}}
+                <div>
+                    <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Engagement Summary</flux:text>
+                    <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{{ $ua['engagement_summary'] }}</p>
+                </div>
+
+                {{-- Period comparison bar chart --}}
+                @if (!empty($pc['current']) && !empty($pc['previous']))
+                    @php
+                        $chartCurrent = (float) $pc['current'];
+                        $chartPrevious = (float) $pc['previous'];
+                        $chartMax = max($chartCurrent, $chartPrevious, 1);
+                        $currentPct = round(($chartCurrent / $chartMax) * 100);
+                        $previousPct = round(($chartPrevious / $chartMax) * 100);
+                        $barColor = $changePct >= 0 ? 'bg-green-500' : 'bg-red-500';
+                    @endphp
+                    <div>
+                        <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-3">Period Comparison</flux:text>
+                        <div class="space-y-2.5">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs text-zinc-500">This period</span>
+                                    <span class="text-xs font-semibold text-zinc-900 dark:text-white tabular-nums">${{ number_format($chartCurrent, 0) }}</span>
+                                </div>
+                                <div class="h-3 bg-zinc-100 dark:bg-zinc-700 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full {{ $barColor }}" style="width: {{ $currentPct }}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs text-zinc-500">Previous period</span>
+                                    <span class="text-xs font-semibold text-zinc-900 dark:text-white tabular-nums">${{ number_format($chartPrevious, 0) }}</span>
+                                </div>
+                                <div class="h-3 bg-zinc-100 dark:bg-zinc-700 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full bg-zinc-400 dark:bg-zinc-500" style="width: {{ $previousPct }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 <flux:separator />
 
@@ -95,7 +131,7 @@
 
                     @if (!empty($ua['churn_risk_indicators']))
                         <div>
-                            <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Churn Risk Indicators</flux:text>
+                            <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Churn Risk</flux:text>
                             <ul class="space-y-1.5">
                                 @foreach ($ua['churn_risk_indicators'] as $indicator)
                                     <li class="flex items-start gap-2 text-sm text-red-700 dark:text-red-400">
@@ -104,17 +140,6 @@
                                     </li>
                                 @endforeach
                             </ul>
-                        </div>
-                    @endif
-
-                    @if (!empty($ua['underutilized_features']))
-                        <div>
-                            <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Underutilized Features</flux:text>
-                            <div class="flex flex-wrap gap-1.5">
-                                @foreach ($ua['underutilized_features'] as $feature)
-                                    <flux:badge color="zinc" size="sm" rounded>{{ str_replace('_', ' ', $feature) }}</flux:badge>
-                                @endforeach
-                            </div>
                         </div>
                     @endif
 
@@ -131,10 +156,20 @@
                             </ul>
                         </div>
                     @endif
+
+                    @if (!empty($ua['underutilized_features']))
+                        <div>
+                            <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Underutilised Features</flux:text>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach ($ua['underutilized_features'] as $feature)
+                                    <flux:badge color="zinc" size="sm" rounded>{{ str_replace('_', ' ', $feature) }}</flux:badge>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 @if (!empty($ua['training_opportunities']))
-                    <flux:separator />
                     <div>
                         <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Training Opportunities</flux:text>
                         <ul class="space-y-1.5">
@@ -152,7 +187,7 @@
                     <flux:separator />
                     <div>
                         <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Account Manager Summary</flux:text>
-                        <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">{{ $ua['summary_memo'] }}</p>
+                        <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed italic">{{ $ua['summary_memo'] }}</p>
                     </div>
                 @endif
 

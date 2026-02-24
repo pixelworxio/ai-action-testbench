@@ -6,7 +6,6 @@
             $passCnt = collect($findings)->where('status', 'pass')->count();
             $warnCnt = collect($findings)->where('status', 'warn')->count();
             $failCnt = collect($findings)->where('status', 'fail')->count();
-            $overallColor = $failCnt > 0 ? 'red' : ($warnCnt > 0 ? 'yellow' : 'green');
         @endphp
 
         <div x-data="{ expanded: false }" class="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -19,10 +18,10 @@
                 <div class="flex items-center gap-3">
                     <flux:icon.building-office class="size-5 text-zinc-400" />
                     <flux:heading size="lg">Business Validation</flux:heading>
-                    <div class="flex items-center gap-1.5">
-                        @if ($passCnt > 0) <span class="text-xs font-semibold text-green-600 dark:text-green-400">{{ $passCnt }} pass</span> @endif
-                        @if ($warnCnt > 0) <span class="text-xs font-semibold text-yellow-600 dark:text-yellow-400">{{ $warnCnt }} warn</span> @endif
-                        @if ($failCnt > 0) <span class="text-xs font-semibold text-red-600 dark:text-red-400">{{ $failCnt }} fail</span> @endif
+                    <div class="flex items-center gap-2">
+                        @if ($passCnt > 0) <flux:badge color="green" size="sm" rounded>{{ $passCnt }} pass</flux:badge> @endif
+                        @if ($warnCnt > 0) <flux:badge color="yellow" size="sm" rounded>{{ $warnCnt }} warn</flux:badge> @endif
+                        @if ($failCnt > 0) <flux:badge color="red" size="sm" rounded>{{ $failCnt }} fail</flux:badge> @endif
                     </div>
                 </div>
                 <flux:icon.chevron-down class="size-4 text-zinc-400 transition-transform" x-bind:class="expanded && 'rotate-180'" />
@@ -30,11 +29,22 @@
 
             <div x-show="expanded" x-collapse class="p-6 space-y-6">
 
-                {{-- Findings grid --}}
+                {{--
+                    Findings — what this section means:
+                    Each row represents one verification check the AI performed against the
+                    application data (license, insurance, website, etc.). Status indicates
+                    whether the check passed, needs attention (warn), or failed. Confidence
+                    reflects how certain the AI was in that finding, not the applicant's score.
+                --}}
                 @if (!empty($findings))
                     <div>
-                        <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-3">Findings</flux:text>
-                        <div class="space-y-2">
+                        <div class="flex items-start justify-between gap-4 mb-3">
+                            <div>
+                                <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest">Verification Findings</flux:text>
+                                <flux:text class="text-xs text-zinc-400 mt-0.5">AI-assessed checks across key application fields. Confidence reflects certainty in each finding.</flux:text>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
                             @foreach ($findings as $finding)
                                 @php
                                     $fColor = match($finding['status']) {
@@ -50,15 +60,18 @@
                                         default => 'minus-circle',
                                     };
                                     $confidence = round(($finding['confidence'] ?? 0) * 100);
+                                    $confColor = match(true) {
+                                        $confidence >= 75 => 'bg-green-500',
+                                        $confidence >= 50 => 'bg-yellow-400',
+                                        default => 'bg-red-500',
+                                    };
                                 @endphp
-                                <div class="flex items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
-                                    <div class="flex items-center gap-2">
-                                        <flux:icon.{{ $fIcon }} class="size-4 {{ $fColor }}" />
-                                        <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $finding['label'] }}</span>
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-16 bg-zinc-100 dark:bg-zinc-700 rounded-full h-1.5">
-                                            <div class="h-1.5 rounded-full {{ $finding['status'] === 'pass' ? 'bg-green-500' : ($finding['status'] === 'warn' ? 'bg-yellow-400' : 'bg-red-500') }}" style="width: {{ $confidence }}%"></div>
+                                <div class="flex items-center gap-3 py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+                                    <flux:icon.{{ $fIcon }} class="size-4 shrink-0 {{ $fColor }}" />
+                                    <span class="text-sm font-medium text-zinc-800 dark:text-zinc-200 flex-1">{{ $finding['label'] }}</span>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <div class="w-20 bg-zinc-100 dark:bg-zinc-700 rounded-full h-1.5">
+                                            <div class="h-1.5 rounded-full {{ $confColor }}" style="width: {{ $confidence }}%"></div>
                                         </div>
                                         <span class="text-xs text-zinc-400 tabular-nums w-8 text-right">{{ $confidence }}%</span>
                                     </div>
@@ -74,7 +87,7 @@
 
                     <div class="space-y-4">
                         <div>
-                            <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-1">Years in Operation</flux:text>
+                            <flux:text class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-1">Est. Years in Operation</flux:text>
                             <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ $bv['years_in_operation_estimate'] ?? '—' }}</p>
                         </div>
                         <div>
@@ -84,11 +97,11 @@
                                 @if ($dba['consistent'] ?? false)
                                     <flux:badge color="green" size="sm" rounded>Consistent</flux:badge>
                                 @else
-                                    <flux:badge color="yellow" size="sm" rounded>Inconsistent</flux:badge>
+                                    <flux:badge color="yellow" size="sm" rounded>Review needed</flux:badge>
                                 @endif
                             </div>
                             @if (!empty($dba['notes']))
-                                <p class="text-xs text-zinc-400 mt-1">{{ $dba['notes'] }}</p>
+                                <p class="text-xs text-zinc-400 mt-1 leading-snug">{{ $dba['notes'] }}</p>
                             @endif
                         </div>
                     </div>
